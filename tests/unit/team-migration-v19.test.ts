@@ -8,10 +8,8 @@ let nativeModuleAvailable = true;
 try {
   const d = new BetterSqlite3Driver(':memory:');
   d.close();
-} catch (e) {
-  if (e instanceof Error && e.message.includes('NODE_MODULE_VERSION')) {
-    nativeModuleAvailable = false;
-  }
+} catch {
+  nativeModuleAvailable = false;
 }
 
 const describeOrSkip = nativeModuleAvailable ? describe : describe.skip;

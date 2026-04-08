@@ -13,6 +13,24 @@ vi.mock('@process/services/database', () => ({
 
 const TEST_DIR = path.join(os.tmpdir(), `aionui-channel-send-${process.pid}`);
 
+function supportsTestSymlinks(): boolean {
+  const probeDir = path.join(TEST_DIR, 'symlink-probe');
+  const targetPath = path.join(probeDir, 'target.txt');
+  const symlinkPath = path.join(probeDir, 'link.txt');
+
+  try {
+    fs.rmSync(probeDir, { recursive: true, force: true });
+    fs.mkdirSync(probeDir, { recursive: true });
+    fs.writeFileSync(targetPath, 'probe');
+    fs.symlinkSync(targetPath, symlinkPath);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(probeDir, { recursive: true, force: true });
+  }
+}
+
 beforeEach(() => {
   fs.rmSync(TEST_DIR, { recursive: true, force: true });
   fs.mkdirSync(TEST_DIR, { recursive: true });
@@ -40,7 +58,7 @@ describe('channelSendProtocol', () => {
     expect(parsed.mediaActions).toEqual([]);
   });
 
-  it('rejects symlink targets that escape the workspace root', async () => {
+  it.skipIf(!supportsTestSymlinks())('rejects symlink targets that escape the workspace root', async () => {
     const { resolveChannelSendProtocol } = await import('@process/channels/utils/channelSendProtocol');
     const workspace = path.join(TEST_DIR, 'workspace');
     const externalFile = path.join(TEST_DIR, 'outside.txt');

@@ -8,6 +8,22 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+async function canCreateDirectorySymlink(): Promise<boolean> {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aionui-symlink-check-'));
+  const targetDir = path.join(tempDir, 'target');
+  const symlinkDir = path.join(tempDir, 'link');
+
+  try {
+    await fs.mkdir(targetDir, { recursive: true });
+    await fs.symlink(targetDir, symlinkDir, 'dir');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
+}
 import { isPathWithinDirectory } from '../../../src/process/extensions/sandbox/pathSafety';
 
 describe('extensions/pathSafety', () => {
@@ -44,6 +60,10 @@ describe('extensions/pathSafety', () => {
   });
 
   it('应拒绝通过目录符号链接逃逸基础目录的路径', async () => {
+    if (!(await canCreateDirectorySymlink())) {
+      return;
+    }
+
     const outsideDir = path.join(tempDir, 'outside');
     const outsideFile = path.join(outsideDir, 'secret.txt');
     const symlinkDir = path.join(root, 'linked');

@@ -206,14 +206,14 @@ describe('WeixinMonitor — text message delivery', () => {
     );
 
     startMonitor(makeOpts({ agent: { chat: agentChat }, abortSignal: controller.signal }));
-    await new Promise((r) => setTimeout(r, 80));
-
-    expect(agentChat).toHaveBeenCalledWith({
-      conversationId: 'user_media_send',
-      text: 'send it',
-      attachments: undefined,
+    await vi.waitFor(() => {
+      expect(agentChat).toHaveBeenCalledWith({
+        conversationId: 'user_media_send',
+        text: 'send it',
+        attachments: undefined,
+      });
+      expect(sendBodies).toHaveLength(3);
     });
-    expect(sendBodies).toHaveLength(3);
 
     const captionBody = sendBodies[0] as { msg: { item_list: Array<{ text_item: { text: string } }> } };
     expect(captionBody.msg.item_list[0]?.text_item.text).toBe('Chart ready');
@@ -278,7 +278,13 @@ describe('WeixinMonitor — text message delivery', () => {
     );
 
     startMonitor(makeOpts({ agent: { chat: agentChat }, abortSignal: controller.signal }));
-    await new Promise((r) => setTimeout(r, 80));
+    await vi.waitFor(() => {
+      expect(agentChat).toHaveBeenCalledWith({
+        conversationId: 'user_large_media',
+        text: 'send the file',
+        attachments: undefined,
+      });
+    });
 
     expect(fetchCalls.some((url) => url.includes('getuploadurl'))).toBe(false);
     expect(readSpy.mock.calls.some((call) => call[0] === mediaPath)).toBe(false);

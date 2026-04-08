@@ -8,6 +8,22 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+async function canCreateDirectorySymlink(): Promise<boolean> {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aionui-symlink-check-'));
+  const targetDir = path.join(tempDir, 'target');
+  const symlinkDir = path.join(tempDir, 'link');
+
+  try {
+    await fs.mkdir(targetDir, { recursive: true });
+    await fs.symlink(targetDir, symlinkDir, 'dir');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
+}
 import { resolveFileRefs } from '../../../src/process/extensions/resolvers/utils/fileResolver';
 
 describe('extensions/fileResolver', () => {
@@ -70,6 +86,10 @@ describe('extensions/fileResolver', () => {
   });
 
   it('应阻止通过符号链接读取扩展目录外的文件', async () => {
+    if (!(await canCreateDirectorySymlink())) {
+      return;
+    }
+
     const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aionui-ext-outside-'));
     const outsideFile = path.join(outsideDir, 'secret.txt');
     const symlinkDir = path.join(extensionDir, 'linked');

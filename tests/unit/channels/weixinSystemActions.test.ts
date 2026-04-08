@@ -23,6 +23,47 @@ vi.mock('@process/channels/pairing/PairingService', () => ({
 }));
 
 vi.mock('@process/acp/connectors/acpConversationConnector', () => ({}));
+vi.mock('@process/agent/acp/AcpDetector', () => ({
+  acpDetector: { getDetectedAgents: vi.fn(() => []) },
+}));
+vi.mock('@/process/services/conversationServiceSingleton', () => ({
+  conversationServiceSingleton: {},
+}));
+vi.mock('@process/task/workerTaskManagerSingleton', () => ({
+  workerTaskManager: { kill: vi.fn() },
+}));
+vi.mock('@process/channels/agent/ChannelMessageService', () => ({
+  getChannelMessageService: vi.fn(() => ({ clearContext: vi.fn() })),
+}));
+vi.mock('@process/channels/core/ChannelManager', () => ({
+  getChannelManager: vi.fn(() => ({ getSessionManager: vi.fn() })),
+}));
+vi.mock('@process/channels/plugins/telegram/TelegramKeyboards', () => ({
+  createAgentSelectionKeyboard: vi.fn(() => ({})),
+  createHelpKeyboard: vi.fn(() => ({})),
+  createMainMenuKeyboard: vi.fn(() => ({})),
+  createSessionControlKeyboard: vi.fn(() => ({})),
+}));
+vi.mock('@process/channels/plugins/lark/LarkCards', () => ({
+  createAgentSelectionCard: vi.fn(() => ({})),
+  createFeaturesCard: vi.fn(() => ({})),
+  createHelpCard: vi.fn(() => ({})),
+  createMainMenuCard: vi.fn(() => ({})),
+  createPairingGuideCard: vi.fn(() => ({})),
+  createSessionStatusCard: vi.fn(() => ({})),
+  createSettingsCard: vi.fn(() => ({})),
+  createTipsCard: vi.fn(() => ({})),
+}));
+vi.mock('@process/channels/plugins/dingtalk/DingTalkCards', () => ({
+  createAgentSelectionCard: vi.fn(() => ({})),
+  createFeaturesCard: vi.fn(() => ({})),
+  createHelpCard: vi.fn(() => ({})),
+  createMainMenuCard: vi.fn(() => ({})),
+  createPairingGuideCard: vi.fn(() => ({})),
+  createSessionStatusCard: vi.fn(() => ({})),
+  createSettingsCard: vi.fn(() => ({})),
+  createTipsCard: vi.fn(() => ({})),
+}));
 
 // Also mock provider list (used inside getChannelDefaultModel)
 vi.mock('@process/model/providerListStore', () => ({

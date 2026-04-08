@@ -28,7 +28,7 @@ import { computeOpenClawIdentityHash } from '@process/utils/openclawUtils';
 import fs from 'fs';
 import path from 'path';
 import { migrateConversationToDatabase } from './migrationUtils';
-import { ConversationSideQuestionService } from './services/ConversationSideQuestionService';
+import { ConversationSideQuestionService } from '@process/bridge/services/ConversationSideQuestionService';
 
 const refreshTrayMenuSafely = async (): Promise<void> => {
   try {
